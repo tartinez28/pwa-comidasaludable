@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Comida Saludable – Mini App</title>
+  <style>
+    :root{
+      --bg: #0f172a;        /* slate-900 */
+      --panel:#111827;      /* gray-900 */
+      --muted:#94a3b8;      /* slate-400 */
+      --text:#e5e7eb;       /* gray-200 */
+      --brand:#22c55e;      /* green-500 */
+      --brand-2:#86efac;    /* green-200 */
+      --chip:#1f2937;       /* gray-800 */
+      --danger:#ef4444;     /* red-500 */
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 80% -200px, #134e4a 0%, transparent 60%),
+                  radial-gradient(1000px 500px at -10% -200px, #14532d 0%, transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .container{max-width:1100px;margin-inline:auto;padding:24px}
+
+    header{
+      display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#16a34a,#4ade80);display:grid;place-items:center;box-shadow:var(--shadow)}
+    .logo span{font-size:24px}
+    h1{font-size:clamp(20px,2.4vw,28px);margin:0}
+    .subtitle{color:var(--muted);font-size:14px;margin-top:4px}
+
+    .controls{
+      background:rgba(17,24,39,.7);backdrop-filter: blur(8px);
+      border:1px solid #1f2937; border-radius:20px; padding:14px; box-shadow:var(--shadow);
+      display:grid; gap:10px; grid-template-columns: 1.4fr .9fr .9fr .9fr auto; align-items:center;
+    }
+    .controls input[type="search"], .controls select, .controls input[type="number"]{
+      width:100%;padding:10px 12px;border-radius:12px;border:1px solid #1f2937;background:#0b1220;color:var(--text)
+    }
+    .controls label{font-size:12px;color:var(--muted)}
+    .stack{display:flex;flex-direction:column;gap:6px}
+    .btn{cursor:pointer;border:none;border-radius:14px;padding:10px 14px;background:var(--brand);color:#053616;font-weight:600;box-shadow:0 6px 18px rgba(34,197,94,.35);transition:.2s}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{background:#0b1220;color:var(--text);border:1px solid #1f2937;box-shadow:none}
+    .btn.ghost{background:transparent;color:var(--brand-2);border:1px dashed #14532d}
+
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .chip{font-size:12px;background:var(--chip);border:1px solid #1f2937;color:var(--text);padding:6px 10px;border-radius:999px}
+
+    .grid{display:grid;gap:16px;margin-top:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width: 900px){.controls{grid-template-columns:1fr 1fr 1fr;}.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width: 640px){.controls{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+
+    .card{
+      background:linear-gradient(180deg,rgba(255,255,255,.02), transparent 40%), #0b1220;
+      border:1px solid #1f2937; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column
+    }
+    .thumb{aspect-ratio: 16/10; background:#0b1220; display:grid;place-items:center;font-size:36px}
+    .card .content{padding:14px;display:flex;flex-direction:column;gap:10px}
+    .title{font-weight:700}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+    .tags{display:flex;gap:6px;flex-wrap:wrap}
+    .tag{font-size:11px;background:rgba(134,239,172,.1);color:var(--brand-2);border:1px solid rgba(134,239,172,.35);padding:4px 8px;border-radius:999px}
+    .actions{display:flex;gap:8px;margin-top:auto}
+
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+
+    .empty{color:var(--muted);text-align:center;padding:28px;border:1px dashed #1f2937;border-radius:16px}
+
+    /* Modal */
+    dialog{border:none;border-radius:18px;max-width:680px;width:96%;background:#0b1220;color:var(--text);padding:0;box-shadow:var(--shadow)}
+    dialog::backdrop{background:rgba(2,6,23,.6)}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #1f2937}
+    .modal-body{padding:16px}
+    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media (max-width:720px){.modal-grid{grid-template-columns:1fr}}
+
+    .list{margin:0;padding-left:18px}
+    .footbar{position:sticky;bottom:0;background:#0b1220;border-top:1px solid #1f2937;padding:12px;display:flex;gap:8px;justify-content:flex-end}
+
+    /* Toggle */
+    .toggle{display:inline-flex;align-items:center;gap:10px}
+    .switch{width:44px;height:24px;border-radius:999px;background:#0f172a;position:relative;border:1px solid #1f2937}
+    .dot{position:absolute;inset:2px auto 2px 2px;width:20px;height:20px;border-radius:999px;background:var(--brand);transition:.2s}
+    .switch[aria-checked="true"] .dot{left:22px}
+    
+    footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span>🥗</span></div>
+        <div>
+          <h1>Comida Saludable</h1>
+          <div class="subtitle">Busca recetas, filtra por preferencia y guarda tus favoritas.</div>
+        </div>
+      </div>
+      <div class="toggle">
+        <span>Modo claro</span>
+        <button id="themeSwitch" class="switch" role="switch" aria-checked="false" aria-label="Cambiar tema"><span class="dot"></span></button>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Controles de búsqueda y filtros">
+      <div class="stack">
+        <label for="q">Buscar</label>
+        <input id="q" type="search" placeholder="ingrediente o nombre (ej. 'quinoa', 'ensalada')" />
+      </div>
+      <div class="stack">
+        <label for="diet">Preferencia</label>
+        <select id="diet">
+          <option value="">Todas</option>
+          <option value="vegano">Vegano</option>
+          <option value="vegetariano">Vegetariano</option>
+          <option value="sin-gluten">Sin gluten</option>
+          <option value="alto-prote">Alto en proteína</option>
+        </select>
+      </div>
+      <div class="stack">
+        <label for="maxCal">Máx. kcal</label>
+        <input id="maxCal" type="number" min="0" step="50" placeholder="p.ej. 500" />
+      </div>
+      <div class="stack">
+        <label for="sort">Ordenar por</label>
+        <select id="sort">
+          <option value="">Relevancia</option>
+          <option value="kcal">Calorías (↑)</option>
+          <option value="time">Tiempo (↑)</option>
+          <option value="protein">Proteína (↓)</option>
+        </select>
+      </div>
+      <div class="stack" style="align-items:flex-end">
+        <button id="clear" class="btn secondary" title="Limpiar filtros">Limpiar</button>
+      </div>
+    </section>
+
+    <div class="chips" id="activeChips" aria-live="polite"></div>
+
+    <div class="section-head">
+      <h2 style="margin:0">Recetas</h2>
+      <div>
+        <button id="randomize" class="btn ghost" title="Armar menú al azar">🎲 Menú del día</button>
+        <button id="showFavs" class="btn" title="Ver favoritos">⭐ Favoritos</button>
+      </div>
+    </div>
+
+    <section id="cards" class="grid" aria-live="polite"></section>
+    <div id="empty" class="empty" hidden>Sin resultados. Ajusta la búsqueda o filtros.</div>
+
+    <footer>
+      Hecho con 💚. Datos locales — no necesita internet.
+    </footer>
+  </div>
+
+  <!-- Modal de detalle -->
+  <dialog id="recipeModal">
+    <div class="modal-head">
+      <strong id="mTitle">Detalle</strong>
+      <button id="mClose" class="btn secondary">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div>
+          <div id="mThumb" class="thumb" aria-hidden="true">🍽️</div>
+          <div class="meta" id="mMeta"></div>
+          <div class="tags" id="mTags"></div>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Ingredientes</h3>
+          <ul id="mIngr" class="list"></ul>
+          <h3>Instrucciones</h3>
+          <ol id="mSteps" class="list"></ol>
+        </div>
+      </div>
+    </div>
+    <div class="footbar">
+      <button id="mFav" class="btn">⭐ Guardar</button>
+      <button id="mPlan" class="btn secondary">🛒 Lista de compras</button>
+    </div>
+  </dialog>
+
+  <script>
+  // --- Datos de ejemplo (puedes ampliarlos) ---
+  const RECETAS = [
+    {
+      id:'q-salad', titulo:'Ensalada de Quinoa y Garbanzos', icon:'🥗', tiempo:15, kcal:420,
+      protein:18, diet:['vegano','sin-gluten'], tags:['fibra','omega-3','rápida'],
+      ingredientes:['1 taza quinoa cocida','1 taza garbanzos cocidos','1 pepino','tomates cherry','aceite de oliva','limón','sal y pimienta'],
+      pasos:['Mezcla quinoa, garbanzos y vegetales en un bowl.','Adereza con aceite, limón, sal y pimienta.','Sirve fría.']
+    },
+    {
+      id:'g-bowl', titulo:'Bowl Verde de Pollo', icon:'🥦', tiempo:20, kcal:510,
+      protein:36, diet:['alto-prote','sin-gluten'], tags:['saciante','meal-prep'],
+      ingredientes:['150 g pechuga de pollo','1 taza arroz integral','brócoli','aguacate','limón','ajo','sal'],
+      pasos:['Saltea el pollo con ajo.','Cocina el arroz integral.','Arma el bowl con brócoli al vapor y aguacate.']
+    },
+    {
+      id:'o-overnight', titulo:'Overnight Oats con Frutas', icon:'🥣', tiempo:5, kcal:330,
+      protein:14, diet:['vegetariano'], tags:['desayuno','alta fibra'],
+      ingredientes:['1/2 taza avena','1/2 taza yogur natural','1/2 taza leche','frutas al gusto','miel (opcional)'],
+      pasos:['Mezcla avena, yogur y leche en un frasco.','Refrigera toda la noche.','Agrega frutas al servir.']
+    },
+    {
+      id:'l-lentil', titulo:'Sopa Rápida de Lentejas', icon:'🥘', tiempo:25, kcal:360,
+      protein:22, diet:['vegano'], tags:['económica','congelable'],
+      ingredientes:['1 taza lentejas','zanahoria','cebolla','apio','tomate triturado','comino','sal'],
+      pasos:['Sofríe verduras.','Agrega lentejas y tomate con agua.','Cocina 20-25 min con comino y sal.']
+    },
+    {
+      id:'s-salmon', titulo:'Salmón al Horno con Limón', icon:'🐟', tiempo:18, kcal:450,
+      protein:34, diet:['sin-gluten','alto-prote'], tags:['omega-3','rápida'],
+      ingredientes:['200 g salmón','limón','eneldo','aceite de oliva','sal y pimienta'],
+      pasos:['Precalienta horno a 200°C.','Hornea el salmón 12-15 min con limón y eneldo.']
+    },
+    {
+      id:'t-tacos', titulo:'Tacos de Tofu crujiente', icon:'🌮', tiempo:22, kcal:390,
+      protein:20, diet:['vegano'], tags:['alto en proteína','crujiente'],
+      ingredientes:['tofu firme','tortillas maíz','repollo','salsa picante','maicena','ajo en polvo'],
+      pasos:['Empana el tofu con maicena y especias y dora.','Sirve en tortillas con repollo y salsa.']
+    }
+  ];
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const state = {
+    q:'', diet:'', maxCal:'', sort:'', view:'all', // all | favs
+    favs: new Set(JSON.parse(localStorage.getItem('favs')||'[]')),
+    theme: localStorage.getItem('theme') || 'dark',
+  };
+
+  // --- Tema ---
+  const applyTheme = () => {
+    const light = state.theme === 'light';
+    document.body.style.background = light
+      ? 'linear-gradient(120deg,#ecfdf5,#f0fdf4)'
+      : 'radial-gradient(1200px 600px at 80% -200px, #134e4a 0%, transparent 60%), radial-gradient(1000px 500px at -10% -200px, #14532d 0%, transparent 60%), var(--bg)';
+    document.body.style.color = light ? '#0b1220' : 'var(--text)';
+    $('#themeSwitch').setAttribute('aria-checked', String(light));
+  };
+
+  // --- Render chips ---
+  function renderChips(){
+    const chips = [];
+    if(state.q) chips.push(`<span class="chip">🔎 ${state.q}</span>`);
+    if(state.diet) chips.push(`<span class="chip">🥗 ${state.diet}</span>`);
+    if(state.maxCal) chips.push(`<span class="chip">🔥 ≤ ${state.maxCal} kcal</span>`);
+    if(state.sort) chips.push(`<span class="chip">↕ orden: ${state.sort}</span>`);
+    if(state.view==='favs') chips.push(`<span class="chip">⭐ favoritos</span>`);
+    $('#activeChips').innerHTML = chips.join('');
+  }
+
+  // --- Filtro principal ---
+  function applyFilters(data){
+    let out = data.filter(r => {
+      const matchQ = state.q ? (r.titulo.toLowerCase().includes(state.q) || r.ingredientes.join(' ').toLowerCase().includes(state.q)) : true;
+      const matchDiet = state.diet ? r.diet.includes(state.diet) : true;
+      const matchCal = state.maxCal ? r.kcal <= Number(state.maxCal) : true;
+      const matchView = state.view==='favs' ? state.favs.has(r.id) : true;
+      return matchQ && matchDiet && matchCal && matchView;
+    });
+
+    switch(state.sort){
+      case 'kcal': out.sort((a,b)=> a.kcal-b.kcal); break;
+      case 'time': out.sort((a,b)=> a.tiempo-b.tiempo); break;
+      case 'protein': out.sort((a,b)=> b.protein-a.protein); break;
+    }
+    return out;
+  }
+
+  // --- Render tarjetas ---
+  function render(){
+    renderChips();
+    const data = applyFilters(RECETAS);
+    $('#empty').hidden = data.length>0;
+    $('#cards').innerHTML = data.map(r => `
+      <article class="card" tabindex="0" aria-label="${r.titulo}">
+        <div class="thumb">${r.icon||'🍽️'}</div>
+        <div class="content">
+          <div class="title">${r.titulo}</div>
+          <div class="meta">
+            <span>⏱️ ${r.tiempo} min</span>
+            <span>🔥 ${r.kcal} kcal</span>
+            <span>💪 ${r.protein} g prot</span>
+          </div>
+          <div class="tags">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          <div class="actions">
+            <button class="btn" data-open="${r.id}">Ver</button>
+            <button class="btn secondary" data-fav="${r.id}">${state.favs.has(r.id)?'⭐ Guardado':'☆ Favorito'}</button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    // Wire buttons after render
+    $$('[data-open]').forEach(b=> b.onclick = ()=> openModal(b.dataset.open));
+    $$('[data-fav]').forEach(b=> b.onclick = ()=> toggleFav(b.dataset.fav));
+  }
+
+  function toggleFav(id){
+    if(state.favs.has(id)) state.favs.delete(id); else state.favs.add(id);
+    localStorage.setItem('favs', JSON.stringify(Array.from(state.favs)));
+    render();
+  }
+
+  // --- Modal ---
+  const modal = $('#recipeModal');
+  function openModal(id){
+    const r = RECETAS.find(x=>x.id===id);
+    if(!r) return;
+    $('#mTitle').textContent = r.titulo;
+    $('#mThumb').textContent = r.icon || '🍽️';
+    $('#mMeta').innerHTML = `<span>⏱️ ${r.tiempo} min</span><span>🔥 ${r.kcal} kcal</span><span>💪 ${r.protein} g prot</span>`;
+    $('#mTags').innerHTML = r.diet.map(d=>`<span class="tag">${d}</span>`).join('');
+    $('#mIngr').innerHTML = r.ingredientes.map(i=>`<li>${i}</li>`).join('');
+    $('#mSteps').innerHTML = r.pasos.map(i=>`<li>${i}</li>`).join('');
+    $('#mFav').onclick = ()=> toggleFav(r.id);
+    $('#mPlan').onclick = ()=> makeShoppingList([r]);
+    modal.showModal();
+  }
+  $('#mClose').onclick = ()=> modal.close();
+
+  // --- Lista de compras simple ---
+  function makeShoppingList(recipes){
+    const set = new Map();
+    recipes.forEach(r=> r.ingredientes.forEach(i=> set.set(i,(set.get(i)||0)+1)));
+    const lines = Array.from(set.keys()).map(k=> `• ${k}`).join('\n');
+    const blob = new Blob([`Lista de compras\n=================\n${lines}\n`], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url; a.download = 'lista_compras.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Menú del día (azar) ---
+  function randomMenu(){
+    const pick = (arr, n)=> arr.sort(()=>Math.random()-0.5).slice(0,n);
+    const breakfast = pick(RECETAS.filter(r=> r.kcal<=380),1);
+    const lunch = pick(RECETAS.filter(r=> r.protein>=20),1);
+    const dinner = pick(RECETAS.filter(r=> r.tiempo<=20),1);
+    const plan = [...breakfast, ...lunch, ...dinner];
+    makeShoppingList(plan);
+  }
+
+  // --- Eventos UI ---
+  $('#q').addEventListener('input', e=>{ state.q = e.target.value.trim().toLowerCase(); render(); });
+  $('#diet').onchange = e=>{ state.diet = e.target.value; render(); };
+  $('#maxCal').oninput = e=>{ state.maxCal = e.target.value; render(); };
+  $('#sort').onchange = e=>{ state.sort = e.target.value; render(); };
+  $('#clear').onclick = ()=>{ state.q=''; state.diet=''; state.maxCal=''; state.sort=''; state.view='all';
+    $('#q').value=''; $('#diet').value=''; $('#maxCal').value=''; $('#sort').value=''; render(); };
+  $('#showFavs').onclick = ()=>{ state.view = (state.view==='favs'?'all':'favs'); render(); };
+  $('#randomize').onclick = randomMenu;
+
+  $('#themeSwitch').onclick = ()=>{ state.theme = (state.theme==='dark'?'light':'dark'); localStorage.setItem('theme',state.theme); applyTheme(); };
+
+  // Accesibilidad: cerrar modal con Esc
+  window.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && modal.open) modal.close(); });
+
+  // Init
+  applyTheme();
+  render();
+  </script>
+</body>
+</html>
